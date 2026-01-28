@@ -1,0 +1,1459 @@
+Group {
+name PATCH_PAL1
+tile_color 0xffbd00ff
+label "name: \[value trackerNameG]\nmethod: \[value methodG]\nref: \[value refFrameG]\ntracks: \[value totalT]"
+addUserKnob {20 User l Basic}
+addUserKnob {4 trackerNameG l "tracker name" M {None}}
+addUserKnob {22 refresh_tracker_nodes l "refresh tracker nodes" -STARTLINE T "node = nuke.thisNode()\nknob = node.knob(\"trackerNameG\")\ntracker_nodes = \[]\n\n\nfor tracker in nuke.root().nodes():\n    if tracker.Class() == \"Tracker4\":\n        tracker_nodes.append(tracker.name())\n\nknob.setValues(tracker_nodes)"}
+addUserKnob {3 refFrameG l "reference frame"}
+refFrameG 1001
+addUserKnob {22 set_ref l "set to current frame" -STARTLINE T "node = nuke.thisNode()\nref_frame_knob = node.knob(\"refFrameG\")\n\nref_frame_knob.setValue(nuke.frame())"}
+addUserKnob {4 methodG l method M {stabilise matchmove "" "" ""}}
+methodG matchmove
+addUserKnob {26 ""}
+addUserKnob {3 totalT l tracks +DISABLED}
+addUserKnob {22 refresh_tracks l "refresh tracks" -STARTLINE T "import nuke.splinewarp as sw\nprint(\"Refreshing TrackWarper points...\")\n\ntn = nuke.thisNode()\ntg = nuke.thisGroup()\n\n\ntrackName = tn\['trackerNameG'].value()\ntrackTarget = nuke.toNode(trackName)\n\nif trackTarget != None:\n    \n    knobList =\[]\n    trackList = \[]\n  \n    \n    def getTrackNames():\n    \n        #print trackTarget\['tracks'].value()\n        this = trackTarget\['tracks'].toScript()\n        s = this.split('\{ 1 31 ')\n        p = s\[1].split(' \}')\n        numTracks = int(p\[0])\n        \n        \n        if numTracks==0:\n            tn\['totalT'].setValue(0)\n            nuke.message('There is no tracking information')\n        else:\n            tn\['totalT'].setValue(numTracks)\n            \n\n            tn.begin()\n\n            for g in nuke.allNodes():\n\n                if g.Class() ==\"SplineWarp3\":\n                    sw = nuke.toNode(g.name())\n                        \n\n                    curv = sw\['curves']\n                    root = curv.rootLayer\n                    s = \[]     \n      \n                    for x in range(1,30,1):\n                       trackName = \"track_\"+str(x)\n                       target = curv.toElement(trackName)\n                       if x<= (numTracks):\n                           target.setVisible(0,True)\n                          \n                           print(\"setting \" + trackName + \" visible\")\n                        \n            \n                       \n                       else:\n                           target.setVisible(0,False)\n                           \n                    curv.changed()                          \n               \n    \n                    \n            else:\n                pass\n            tn.end()\n            \n    \n    \n            \n    getTrackNames()   \nelse:\n    print(trackName + \" ---is not a real Tracker! Try again!\")\n"}
+addUserKnob {26 ""}
+addUserKnob {4 filterG l filter M {impulse cubic keys simon riffman mitchell parzan notch lanczos4 lanczos6 sinc ""}}
+filterG cubic
+addUserKnob {26 ""}
+addUserKnob {7 rootWarpG l "root warp"}
+rootWarpG 1
+addUserKnob {6 cropG l "crop to format" +STARTLINE}
+addUserKnob {6 bboxG l "bbox boundary curve" -STARTLINE}
+addUserKnob {26 ""}
+addUserKnob {16 padG l "add bbox"}
+padG 150
+addUserKnob {20 renderG l Render}
+addUserKnob {3 curveResG l "curve resolution"}
+curveResG 5
+addUserKnob {3 boundaryCurveG l "boundary curve resolution"}
+boundaryCurveG 5
+addUserKnob {3 previewG l "preview resolution"}
+previewG 100
+addUserKnob {6 classicG l "classic warping" +STARTLINE}
+classicG true
+}
+Input {
+inputs 0
+name Input1
+xpos 0
+ypos -40
+}
+AdjBBox {
+numpixels {{parent.padG}}
+name AdjBBox1
+xpos 0
+ypos 20
+}
+SplineWarp3 {
+crop_to_format {{"\[value parent.cropG]"}}
+boundary_bbox {{"\[value parent.bboxG]"}}
+colorOverlay {0 0 0 0}
+view {}
+curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097664}
+    {t x44800000 x44400000}
+    {a warp
+     {=rootWarpG 1}}
+    {layer track_1
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 1 unlocked 1 visible 0}
+     {cubiccurve Pin2 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3b03126f 0}
+        {0 0}}}
+      {tx x447a4000 x3b03126f 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.1.track_x:[value\ parent.trackerNameG].tracks.1.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.1.track_y:[value\ parent.trackerNameG].tracks.1.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin1 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3b03126f 0}
+        {0 0}}}
+      {tx x447a4000 x3b03126f 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.1.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.1.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.1.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.1.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_2
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 1 unlocked 1 visible 0}
+     {cubiccurve Pin4 262656 bezier
+      {cc
+       {f 8224}
+       {px x4481e000
+        {0 0}
+        {x368637bd x360637bd}
+        {0 0}}}
+      {tx x4481e000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.2.track_x:[value\ parent.trackerNameG].tracks.2.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.2.track_y:[value\ parent.trackerNameG].tracks.2.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x4481e000 ltm x4481e000 pt 0 ab 1}}
+     {cubiccurve Pin3 262656 bezier
+      {cc
+       {f 8224}
+       {px x4481e000
+        {0 0}
+        {x368637bd x360637bd}
+        {0 0}}}
+      {tx x4481e000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.2.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.2.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.2.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.2.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x4481e000 ltm x4481e000 pt 0 ab 1}}}
+    {layer track_3
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 0 visible 0}
+     {cubiccurve Pin6 262656 bezier
+      {cc
+       {f 8224}
+       {px x44812000
+        {0 0}
+        {x3c23d70a xbc23d70a}
+        {0 0}}}
+      {tx x44812000 x3c23d70a xbc23d70a 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.3.track_x:[value\ parent.trackerNameG].tracks.3.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.3.track_y:[value\ parent.trackerNameG].tracks.3.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x44812000 ltm x44812000 pt 0 ab 1}}
+     {cubiccurve Pin5 262656 bezier
+      {cc
+       {f 8224}
+       {px x44812000
+        {0 0}
+        {x3c23d70a xbc23d70a}
+        {0 0}}}
+      {tx x44812000 x3c23d70a xbc23d70a 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.3.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.3.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.3.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.3.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x44812000 ltm x44812000 pt 0 ab 1}}}
+    {layer track_4
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 0 visible 0}
+     {cubiccurve Pin8 262656 bezier
+      {cc
+       {f 8224}
+       {px x447ec000
+        {0 0}
+        {0 xb727c5ac}
+        {0 0}}}
+      {tx x447ec000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.4.track_x:[value\ parent.trackerNameG].tracks.4.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.4.track_y:[value\ parent.trackerNameG].tracks.4.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447ec000 ltm x447ec000 pt 0 ab 1}}
+     {cubiccurve Pin7 262656 bezier
+      {cc
+       {f 8224}
+       {px x447ec000
+        {0 0}
+        {0 xb727c5ac}
+        {0 0}}}
+      {tx x447ec000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.4.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.4.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.4.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.4.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447ec000 ltm x447ec000 pt 0 ab 1}}}
+    {layer track_5
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 0 visible 0}
+     {cubiccurve Pin10 262656 bezier
+      {cc
+       {f 8224}
+       {px x447ec000
+        {0 0}
+        {0 xb7a7c5ac}
+        {0 0}}}
+      {tx x447ec000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.5.track_x:[value\ parent.trackerNameG].tracks.5.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.5.track_y:[value\ parent.trackerNameG].tracks.5.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447ec000 ltm x447ec000 pt 0 ab 1}}
+     {cubiccurve Pin9 262656 bezier
+      {cc
+       {f 8224}
+       {px x447ec000
+        {0 0}
+        {0 xb7a7c5ac}
+        {0 0}}}
+      {tx x447ec000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.5.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.5.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.5.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.5.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447ec000 ltm x447ec000 pt 0 ab 1}}}
+    {layer track_6
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 1}}     visible 0 visible 0}
+     {cubiccurve Pin12 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x350637bd xb58637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.6.track_x:[value\ parent.trackerNameG].tracks.6.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.6.track_y:[value\ parent.trackerNameG].tracks.6.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin11 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x350637bd xb58637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.6.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.6.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.6.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.6.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_7
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin14 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.7.track_x:[value\ parent.trackerNameG].tracks.7.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.7.track_y:[value\ parent.trackerNameG].tracks.7.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin13 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.7.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.7.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.7.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.7.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_8
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin16 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x350637bd xb50637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.8.track_x:[value\ parent.trackerNameG].tracks.8.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.8.track_y:[value\ parent.trackerNameG].tracks.8.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin15 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x350637bd xb50637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.8.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.8.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.8.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.8.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_9
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin18 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb556bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.9.track_x:[value\ parent.trackerNameG].tracks.9.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.9.track_y:[value\ parent.trackerNameG].tracks.9.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin17 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb556bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.9.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.9.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.9.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.9.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_10
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin20 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb50637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.10.track_x:[value\ parent.trackerNameG].tracks.10.track_x(parent.refFrameG)"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.10.track_y:[value\ parent.trackerNameG].tracks.10.track_y(parent.refFrameG)"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin19 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb50637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.10.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.10.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.10.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.10.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_11
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin22 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x37a7c5ac xb7a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.11.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.11.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.11.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.11.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin21 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x37a7c5ac xb7a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.11.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.11.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.11.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.11.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_12
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin24 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.12.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.12.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.12.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.12.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin23 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.12.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.12.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.12.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.12.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_13
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin26 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.13.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.13.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.13.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.13.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin25 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.13.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.13.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.13.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.13.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_14
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin28 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.14.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.14.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.14.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.14.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin27 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.14.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.14.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.14.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.14.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_15
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin30 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac x3727c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.15.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.15.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.15.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.15.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin29 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac x3727c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.15.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.15.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.15.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.15.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_16
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin32 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.16.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.16.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.16.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.16.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin31 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3727c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.16.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.16.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.16.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.16.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_17
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin34 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x377ba882 xb727c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.17.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.17.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.17.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.17.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin33 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x377ba882 xb727c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.17.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.17.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.17.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.17.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_18
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin36 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x36a7c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.18.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.18.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.18.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.18.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin35 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x36a7c5ac xb6a7c5ac}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.18.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.18.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.18.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.18.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_19
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin38 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 xb5c9539c}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.19.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.19.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.19.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.19.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin37 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 xb5c9539c}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.19.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.19.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.19.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.19.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_20
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin40 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb58637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.20.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.20.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.20.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.20.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin39 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x358637bd xb58637bd}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.20.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.20.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.20.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.20.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_21
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin42 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x37fba882 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.21.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.21.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.21.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.21.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin41 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x37fba882 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.21.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.21.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.21.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.21.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_22
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin44 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 x34d6bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.22.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.22.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.22.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.22.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin43 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 x34d6bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.22.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.22.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.22.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.22.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_23
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin46 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.23.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.23.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.23.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.23.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin45 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.23.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.23.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.23.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.23.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_24
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin48 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.24.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.24.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.24.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.24.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin47 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {0 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.24.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.24.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.24.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.24.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_25
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin50 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.25.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.25.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.25.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.25.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin49 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.25.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.25.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.25.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.25.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_26
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin52 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x35210fb0 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.26.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.26.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.26.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.26.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin51 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x35210fb0 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.26.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.26.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.26.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.26.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_27
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin54 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.27.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.27.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.27.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.27.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin53 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 xb456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.27.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.27.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.27.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.27.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_28
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin56 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3456bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.28.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.28.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.28.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.28.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin55 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x3456bf95 0}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.28.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.28.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.28.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.28.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_29
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis
+      {{0 0}}     visible 0 visible 0}
+     {cubiccurve Pin58 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {xb456bf95 x3456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.29.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.29.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.29.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.29.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin57 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {xb456bf95 x3456bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.29.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.29.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.29.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.29.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}
+    {layer track_30
+     {f 2097664}
+     {t x44800000 x44400000}
+     {a vis 0}
+     {cubiccurve Pin60 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 xb4d6bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.30.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.30.track_x"
+        {{0 -}}}
+       {"=parent.methodG==1?[value\ parent.trackerNameG].tracks.30.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.30.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}
+     {cubiccurve Pin59 262656 bezier
+      {cc
+       {f 8224}
+       {px x447a4000
+        {0 0}
+        {x34d6bf95 xb4d6bf95}
+        {0 0}}}
+      {tx x447a4000 0 0 0
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.30.track_x(parent.refFrameG):[value\ parent.trackerNameG].tracks.30.track_x"
+        {{0 -}}}
+       {"=parent.methodG==0?[value\ parent.trackerNameG].tracks.30.track_y(parent.refFrameG):[value\ parent.trackerNameG].tracks.30.track_y"
+        {{0 -}}}}
+      {a ro 0 go 0 bo 0 ao 0 mbo 0 mb 1 mbs x3f000000 mbsot 0 mbso 0 fo 1 fx 0 fy 0 ff 1 ft 0 str 1 ltn x447a4000 ltm x447a4000 pt 0 ab 1}}}}}
+  {edge track_1.Pin2 track_1.Pin1
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_2.Pin4 track_2.Pin3
+   {cp 0 0 0 0 0
+    {{{{x4481e000 x3f000000}}
+      {{x4481e000 x3f000000}}}
+     {{{x4481e000 x3f000000}}
+      {{x4481e000 x3f000000}}}
+     {{{x4481e000 x3f000000}}
+      {{x4481e000 x3f000000}}}
+     {{{x4481e000 x3f000000}}
+      {{x4481e000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_3.Pin6 track_3.Pin5
+   {cp 0 0 0 0 0
+    {{{{x44812000 x3f000000}}
+      {{x44812000 x3f000000}}}
+     {{{x44812000 x3f000000}}
+      {{x44812000 x3f000000}}}
+     {{{x44812000 x3f000000}}
+      {{x44812000 x3f000000}}}
+     {{{x44812000 x3f000000}}
+      {{x44812000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_4.Pin8 track_4.Pin7
+   {cp 0 0 0 0 0
+    {{{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_5.Pin10 track_5.Pin9
+   {cp 0 0 0 0 0
+    {{{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}
+     {{{x447ec000 x3f000000}}
+      {{x447ec000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_6.Pin12 track_6.Pin11
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_7.Pin14 track_7.Pin13
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_8.Pin16 track_8.Pin15
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_9.Pin18 track_9.Pin17
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_10.Pin20 track_10.Pin19
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_11.Pin22 track_11.Pin21
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_12.Pin24 track_12.Pin23
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_13.Pin26 track_13.Pin25
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_14.Pin28 track_14.Pin27
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_15.Pin30 track_15.Pin29
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_16.Pin32 track_16.Pin31
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_17.Pin34 track_17.Pin33
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_18.Pin36 track_18.Pin35
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_19.Pin38 track_19.Pin37
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_20.Pin40 track_20.Pin39
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_21.Pin42 track_21.Pin41
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_22.Pin44 track_22.Pin43
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_23.Pin46 track_23.Pin45
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_24.Pin48 track_24.Pin47
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_25.Pin50 track_25.Pin49
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_26.Pin52 track_26.Pin51
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_27.Pin54 track_27.Pin53
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_28.Pin56 track_28.Pin55
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_29.Pin58 track_29.Pin57
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}
+  {edge track_30.Pin60 track_30.Pin59
+   {cp 0 0 0 0 0
+    {{{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}
+     {{{x447a4000 x3f000000}}
+      {{x447a4000 x3f000000}}}}   cache
+    {{xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}
+     {xff7fffff x7f7fffff x7f7fffff}}}
+   {a}}}}
+toolbar_visibility_dst false
+toolbar_preview_mode "persistent preview"
+curverez {{"\[value parent.curveResG]"}}
+boundary_curverez {{"\[value parent.boundaryCurveG]"}}
+previewrez {{"\[value parent.previewG]"}}
+rbf {{"\[value parent.classicG]"}}
+filter {{parent.filterG}}
+name TrackWarper1
+tile_color 0x408a40ff
+xpos 0
+ypos 287
+addUserKnob {20 User}
+}
+Output {
+name Output
+xpos 0
+ypos 440
+}
+end_group
